@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Holoverse CTX - Futuro Interativo</title>
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: "Arial Black", sans-serif;
+    background: black;
+    color: #00ffea;
+  }
+  header {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 10;
+  }
+  #menu-btn {
+    font-size: 30px;
+    cursor: pointer;
+  }
+  #menu {
+    position: absolute;
+    top: 50px;
+    left: 10px;
+    background: rgba(0,0,0,0.7);
+    padding: 20px;
+    border-radius: 10px;
+    display: none;
+  }
+  #menu button {
+    display: block;
+    margin: 10px 0;
+    padding: 10px;
+    background: #00ffea;
+    border: none;
+    color: black;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  #panel {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    background: rgba(0,0,0,0.5);
+    padding: 15px;
+    border-radius: 10px;
+    color: #00ffea;
+    z-index: 10;
+  }
+  input, select, button {
+    margin-top: 5px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div id="menu-btn">☰ Holoverse CTX</div>
+  <div id="menu">
+    <button onclick="setUser('Arquiteto')">👤 Arquiteto</button>
+    <button onclick="setUser('Operador')">🎛️ Operador</button>
+    <button onclick="setUser('Observador Quântico')">🔬 Observador Quântico</button>
+    <hr style="border-color:#00ffea">
+    <button onclick="changeSky('space')">🌌 Espaço</button>
+    <button onclick="changeSky('sunset')">🌇 Terra/Pôr do sol</button>
+  </div>
+</header>
+
+<div id="panel">
+  <label>Digite para IA CTX:</label><br>
+  <input type="text" id="ctxInput" placeholder="Olá IA CTX!">
+  <button onclick="ctxRespond()">💬 Perguntar</button><br>
+  <div id="ctxOutput" style="margin-top:10px;"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.155.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.155.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// ---------- Menu ----------
+const menuBtn = document.getElementById('menu-btn');
+const menu = document.getElementById('menu');
+menuBtn.onclick = () => { menu.style.display = menu.style.display === 'block' ? 'none' : 'block'; };
+
+// ---------- Usuário ----------
+let currentUser = "Visitante";
+function setUser(user){
+  currentUser = user;
+  speak(`Bem-vindo ao futuro, ${currentUser}!`);
+}
+
+// ---------- Cenário 3D ----------
+let scene, camera, renderer, controls;
+let particles = [];
+let skyTexture = 'space';
+
+init();
+animate();
+
+function init(){
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 2000);
+  camera.position.z = 50;
+
+  renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  // Orbit Controls
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+
+  // Partículas holográficas
+  const particleGeom = new THREE.SphereGeometry(0.5, 8, 8);
+  const particleMat = new THREE.MeshBasicMaterial({color:0x00ffea});
+  for(let i=0;i<300;i++){
+    const particle = new THREE.Mesh(particleGeom, particleMat);
+    particle.position.set(
+      (Math.random()-0.5)*200,
+      (Math.random()-0.5)*200,
+      (Math.random()-0.5)*200
+    );
+    scene.add(particle);
+    particles.push(particle);
+  }
+
+  // Plano de fundo
+  updateSky();
+  window.addEventListener('resize', onWindowResize);
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+  particles.forEach(p=>{
+    p.rotation.x += 0.01;
+    p.rotation.y += 0.01;
+  });
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+function onWindowResize(){
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+// ---------- Alterar céu ----------
+function changeSky(type){
+  skyTexture = type;
+  updateSky();
+}
+
+function updateSky(){
+  if(skyTexture==='space'){
+    scene.background = new THREE.Color(0x000000);
+  } else if(skyTexture==='sunset'){
+    scene.background = new THREE.Color(0xff6600);
+  }
+}
+
+// ---------- IA CTX ----------
+function ctxRespond(){
+  const input = document.getElementById('ctxInput').value;
+  const output = document.getElementById('ctxOutput');
+  let response = `IA CTX (${currentUser}) diz: "${input}" — Bem-vindo ao futuro de Dala De Carvalho!`;
+  output.innerText = response;
+  speak(response);
+}
+
+// ---------- Text-to-Speech ----------
+function speak(text){
+  if('speechSynthesis' in window){
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'pt-PT';
+    window.speechSynthesis.speak(utter);
+  }
+}
+</script>
+
+</body>
+</html>
